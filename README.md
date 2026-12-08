@@ -17,3 +17,9 @@ git clone [https://github.com/carlosrock99-netizen/backingtracks-studio.git](htt
 cd backingtracks-studio
 pip install -r requirements.txt
 python app_mixer.py
+
+🛠️ Stack
+Python 3.12 (Tkinter, FastAPI, Uvicorn, subprocess)
+IA / Áudio: Demucs, yt-dlp, FFmpeg
+Scraping: curl_cffi, BeautifulSoup4
+Frontend: HTML5, CSS3, JavaScript (Vanilla)
