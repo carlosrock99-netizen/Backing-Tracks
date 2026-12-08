@@ -1,0 +1,9 @@
+originais/
+separated/
+__pycache__/
+*.pyc
+*.mp3
+*.wav
+*.log
+.venv/
+venv/
