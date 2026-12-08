@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BackingTracks & Cifras</title>
+  <style>
+    :root {
+      --bg: #0f1218;
+      --panel: #171c26;
+      --card: #1f2633;
+      --border: #2c3547;
+      --accent: #00e599;
+      --chord: #ffbe3b;
+      --text: #f1f2f6;
+      --muted: #8b9bb4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+    .sidebar {
+      width: 280px; background: var(--panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+    }
+    .sidebar-header { padding: 16px; border-bottom: 1px solid var(--border); }
+    .sidebar-header h2 { font-size: 16px; color: var(--accent); margin-bottom: 10px; }
+    .search-box {
+      width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 13px;
+    }
+    .song-list { flex: 1; overflow-y: auto; padding: 8px; }
+    .song-item {
+      padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;
+      color: var(--text); margin-bottom: 4px; transition: 0.15s;
+    }
+    .song-item:hover { background: var(--card); }
+    .song-item.active { background: var(--accent); color: #000; font-weight: 700; }
+
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    .mixer-top {
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 14px 20px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .transport { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .song-title { font-size: 17px; font-weight: 700; flex: 1; min-width: 200px; }
+    button {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #000; border: none; }
+    .seek-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+    input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+    #seekBar { flex: 1; }
+
+    .stems-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .stem-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .stem-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+    .stem-btns { display: flex; gap: 4px; }
+    .stem-btns button { padding: 2px 7px; font-size: 11px; }
+    .stem-btns button.muted { background: #e74c3c; border-color: #e74c3c; color: #fff; }
+    .stem-btns button.soloed { background: #f1c40f; border-color: #f1c40f; color: #000; }
+
+    .cifra-section { flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 14px 20px; }
+    .cifra-toolbar {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+      background: var(--panel); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .cifra-toolbar span.label { font-size: 12px; color: var(--muted); margin-right: 4px; }
+    .cifra-container {
+      flex: 1; background: #0b0e13; border: 1px solid var(--border); border-radius: 8px;
+      padding: 18px; overflow-y: auto; position: relative;
+    }
+    #cifraView {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 15px; line-height: 1.55; white-space: pre-wrap; color: #e6e9ef;
+    }
+    .chord { color: var(--chord); font-weight: 700; }
+    #cifraEditor {
+      width: 100%; height: 100%; background: #0b0e13; color: var(--text); border: none;
+      font-family: "Consolas", "Courier New", monospace; font-size: 14px; line-height: 1.5;
+      resize: none; outline: none; display: none;
+    }
+    .badge-tom {
+      background: var(--card); padding: 4px 10px; border-radius: 5px;
+      font-size: 12px; font-weight: 700; color: var(--chord);
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>Setlist</h2>
+      <input type="text" id="searchInput" class="search-box" placeholder="Filtrar música..." oninput="filtrarMusicas()" />
+    </div>
+    <div id="songList" class="song-list"></div>
+  </aside>
+
+  <main class="main">
+    <section class="mixer-top">
+      <div class="transport">
+        <div id="currentTitle" class="song-title">Selecione uma música ao lado</div>
+        <button class="primary" id="btnPlay" onclick="togglePlay()">▶ Play / Pause</button>
+        <button onclick="stopAll()">⏹ Stop</button>
+      </div>
+
+      <div class="seek-row">
+        <span id="timeCur">00:00</span>
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)" />
+        <span id="timeDur">00:00</span>
+      </div>
+
+      <div class="stems-grid" id="stemsGrid"></div>
+    </section>
+
+    <section class="cifra-section">
+      <div class="cifra-toolbar">
+        <span class="label">Tom:</span>
+        <button onclick="mudarTom(-1)">-1 Semitom</button>
+        <span id="tomAtual" class="badge-tom">Original (0)</span>
+        <button onclick="mudarTom(1)">+1 Semitom</button>
+
+        <span class="label" style="margin-left:10px;">Fonte:</span>
+        <button onclick="mudarFonte(-1)">A-</button>
+        <button onclick="mudarFonte(1)">A+</button>
+
+        <span class="label" style="margin-left:10px;">Rolagem:</span>
+        <button id="btnScroll" onclick="toggleScroll()">Auto-Scroll: OFF</button>
+        <input type="range" id="scrollSpeed" min="5" max="100" step="1" value="28" style="width:120px;" oninput="atualizarLabelScroll(this.value)" onchange="salvarConfigMusica()" />
+        <span id="scrollSpeedVal" class="badge-tom" style="min-width:58px;text-align:center;">28 px/s</span>
+
+        <div style="flex:1"></div>
+        <button onclick="abrirBuscaCifraClub()">🔍 Cifra Club</button>
+        <button id="btnEditar" onclick="alternarEdicao()">✏ Editar / Colar Cifra</button>
+        <button id="btnSalvar" class="primary" style="display:none;" onclick="salvarCifra()">💾 Salvar Cifra</button>
+      </div>
+
+      <div class="cifra-container" id="cifraBox">
+        <div id="cifraView">Nenhuma cifra salva para esta música ainda. Clique em "Editar / Colar Cifra" para colar do Cifra Club.</div>
+        <textarea id="cifraEditor" placeholder="Cole aqui a cifra completa (acordes + letra)..."></textarea>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CANAIS = [
+      { id: "drums", label: "🥁 Bateria", defaultVol: 1.0 },
+      { id: "bass", label: "🎸 Baixo", defaultVol: 1.0 },
+      { id: "other", label: "🎹 Guitarra / Base", defaultVol: 0.4 },
+      { id: "vocals", label: "🎤 Voz Guia", defaultVol: 0.25 }
+    ];
+
+    let todasMusicas = [];
+    let musicaAtual = null;
+    let audios = {};
+    let mutes = {};
+    let solos = {};
+    let isPlaying = false;
+    let cifraOriginal = "";
+    let semitons = 0;
+    let fontSize = 15;
+    let autoScroll = false;
+    let scrollTimer = null;
+    let scrollAcumulado = 0;
+
+    const NOTAS_SUST = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const BEMOL_MAP = { "Db": "C#", "Eb": "D#", "Gb": "F#", "Ab": "G#", "Bb": "A#" };
+
+    function formatarTempo(s) {
+      if (!s || isNaN(s)) return "00:00";
+      const m = Math.floor(s / 60);
+      const seg = Math.floor(s % 60);
+      return `${String(m).padStart(2, "0")}:${String(seg).padStart(2, "0")}`;
+    }
+
+    async function carregarLista() {
+      const res = await fetch("/api/musicas");
+      todasMusicas = await res.json();
+      renderizarLista(todasMusicas);
+      if (todasMusicas.length > 0 && !musicaAtual) {
+        selecionarMusica(todasMusicas[0]);
+      }
+    }
+
+    function renderizarLista(lista) {
+      const el = document.getElementById("songList");
+      el.innerHTML = "";
+      lista.forEach(m => {
+        const div = document.createElement("div");
+        div.className = "song-item" + (m === musicaAtual ? " active" : "");
+        div.textContent = m;
+        div.onclick = () => selecionarMusica(m);
+        el.appendChild(div);
+      });
+    }
+
+    function filtrarMusicas() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      renderizarLista(todasMusicas.filter(m => m.toLowerCase().includes(q)));
+    }
+
+    function montarCanaisUI() {
+      const grid = document.getElementById("stemsGrid");
+      grid.innerHTML = "";
+      CANAIS.forEach(c => {
+        mutes[c.id] = false;
+        solos[c.id] = false;
+        const card = document.createElement("div");
+        card.className = "stem-card";
+        card.innerHTML = `
+          <div class="stem-header">
+            <span>${c.label}</span>
+            <div class="stem-btns">
+              <button id="mute_${c.id}" onclick="toggleMute('${c.id}')">M</button>
+              <button id="solo_${c.id}" onclick="toggleSolo('${c.id}')">S</button>
+            </div>
+          </div>
+          <input type="range" id="vol_${c.id}" min="0" max="1" step="0.02" value="${c.defaultVol}" oninput="atualizarVolumes()" />
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function selecionarMusica(nome) {
+      stopAll();
+      musicaAtual = nome;
+      document.getElementById("currentTitle").textContent = nome;
+      renderizarLista(todasMusicas);
+      montarCanaisUI();
+
+      audios = {};
+      CANAIS.forEach(c => {
+        const a = new Audio(`/stems/${encodeURIComponent(nome)}/${c.id}.mp3`);
+        a.preload = "auto";
+        audios[c.id] = a;
+      });
+
+      audios.drums.addEventListener("loadedmetadata", () => {
+        document.getElementById("seekBar").max = audios.drums.duration;
+        document.getElementById("timeDur").textContent = formatarTempo(audios.drums.duration);
+      });
+
+      audios.drums.addEventListener("timeupdate", () => {
+        document.getElementById("seekBar").value = audios.drums.currentTime;
+        document.getElementById("timeCur").textContent = formatarTempo(audios.drums.currentTime);
+      });
+
+      audios.drums.addEventListener("ended", () => { isPlaying = false; pararScroll(); });
+
+      atualizarVolumes();
+
+      semitons = 0;
+      document.getElementById("tomAtual").textContent = "Original (0)";
+      const res = await fetch(`/api/cifra/${encodeURIComponent(nome)}`);
+      const data = await res.json();
+      cifraOriginal = data.cifra || "";
+
+      try {
+        const resCfg = await fetch(`/api/config/${encodeURIComponent(nome)}`);
+        const cfg = await resCfg.json();
+        const vel = cfg.scrollSpeed || 28;
+        document.getElementById("scrollSpeed").value = vel;
+        atualizarLabelScroll(vel);
+      } catch (e) {}
+
+      sairModoEdicao();
+      renderizarCifra();
+    }
+
+    function atualizarVolumes() {
+      const temSolo = Object.values(solos).some(v => v);
+      CANAIS.forEach(c => {
+        const a = audios[c.id];
+        if (!a) return;
+        const sliderVal = parseFloat(document.getElementById(`vol_${c.id}`).value);
+        if (mutes[c.id] || (temSolo && !solos[c.id])) {
+          a.volume = 0;
+        } else {
+          a.volume = sliderVal;
+        }
+      });
+    }
+
+    function toggleMute(id) {
+      mutes[id] = !mutes[id];
+      document.getElementById(`mute_${id}`).classList.toggle("muted", mutes[id]);
+      atualizarVolumes();
+    }
+
+    function toggleSolo(id) {
+      solos[id] = !solos[id];
+      document.getElementById(`solo_${id}`).classList.toggle("soloed", solos[id]);
+      atualizarVolumes();
+    }
+
+    function togglePlay() {
+      if (!audios.drums) return;
+      if (isPlaying) {
+        Object.values(audios).forEach(a => a.pause());
+        isPlaying = false;
+        pararScroll();
+      } else {
+        const t = audios.drums.currentTime;
+        Object.values(audios).forEach(a => { a.currentTime = t; a.play(); });
+        isPlaying = true;
+        if (autoScroll) iniciarScroll();
+      }
+    }
+
+    function stopAll() {
+      Object.values(audios).forEach(a => { a.pause(); a.currentTime = 0; });
+      isPlaying = false;
+      pararScroll();
+      document.getElementById("seekBar").value = 0;
+      document.getElementById("timeCur").textContent = "00:00";
+      document.getElementById("cifraBox").scrollTop = 0;
+    }
+
+    function seekAudio(val) {
+      const t = parseFloat(val);
+      Object.values(audios).forEach(a => { a.currentTime = t; });
+    }
+
+    function transporNota(nota, delta) {
+      const norm = BEMOL_MAP[nota] || nota;
+      const idx = NOTAS_SUST.indexOf(norm);
+      if (idx === -1) return nota;
+      const novoIdx = (idx + delta + 120) % 12;
+      return NOTAS_SUST[novoIdx];
+    }
+
+    function transporAcorde(acorde, delta) {
+      return acorde.replace(/\b([A-G][#b]?)/g, (_, n) => transporNota(n, delta));
+    }
+
+    function ehTokenAcorde(tok) {
+      const limpo = tok.replace(/^[([{|*]+|[)\]}|*.,:;!?~]+$/g, "");
+      if (!limpo) return false;
+      return /^[A-G][#b]?(?:m|maj|min|dim|aug|sus|add|M|\+|-|\d|\(|\)|#|b|\/[A-G][#b]?)*$/.test(limpo);
+    }
+
+    function formatarLinhaCifra(linha, delta) {
+      const escapado = linha.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const trimmed = escapado.trim();
+      if (!trimmed) return escapado;
+
+      if (/^[eBGDAE]\|[-0-9hbp\/\\~x() ]+/.test(trimmed)) return escapado;
+
+      const tokens = trimmed.split(/\s+/);
+      let qtdAcordes = 0;
+      let qtdPalavras = 0;
+
+      for (const t of tokens) {
+        const semPontuacao = t.replace(/^[([{|*]+|[)\]}|*.,:;!?~]+$/g, "");
+        if (!semPontuacao || /^[-|/\\]+$/.test(semPontuacao) || /^\d+x$/i.test(semPontuacao)) continue;
+        if (ehTokenAcorde(t)) qtdAcordes++;
+        else qtdPalavras++;
+      }
+
+      const ehLinhaDeAcordes = qtdAcordes > 0 && (qtdPalavras === 0 || qtdAcordes >= qtdPalavras);
+      if (!ehLinhaDeAcordes) return escapado;
+
+      return escapado.replace(/(^|[\s([{|*])([A-G][#b]?(?:m|maj|min|dim|aug|sus|add|M|\+|-|\d|\(|\)|#|b|\/[A-G][#b]?)*)(?=$|[\s)\]}|*.,:;!?~])/g, (full, prefixo, acorde) => {
+        if (!ehTokenAcorde(acorde)) return full;
+        const transp = delta !== 0 ? transporAcorde(acorde, delta) : acorde;
+        return `${prefixo}<span class="chord">${transp}</span>`;
+      });
+    }
+
+    function renderizarCifra() {
+      const view = document.getElementById("cifraView");
+      if (!cifraOriginal.trim()) {
+        view.innerHTML = 'Nenhuma cifra salva para esta música ainda. Clique em <b>"Editar / Colar Cifra"</b> para colar do Cifra Club.';
+        return;
+      }
+      const linhas = cifraOriginal.split("\n").map(l => formatarLinhaCifra(l, semitons));
+      view.innerHTML = linhas.join("\n");
+    }
+
+    function mudarTom(delta) {
+      semitons += delta;
+      if (semitons > 11) semitons -= 12;
+      if (semitons < -11) semitons += 12;
+      const sinal = semitons > 0 ? `+${semitons}` : `${semitons}`;
+      document.getElementById("tomAtual").textContent = semitons === 0 ? "Original (0)" : `${sinal} semitons`;
+      renderizarCifra();
+    }
+
+    function mudarFonte(delta) {
+      fontSize = Math.max(11, Math.min(26, fontSize + delta));
+      document.getElementById("cifraView").style.fontSize = fontSize + "px";
+    }
+
+    function atualizarLabelScroll(val) {
+      document.getElementById("scrollSpeedVal").textContent = `${val} px/s`;
+    }
+
+    async function salvarConfigMusica() {
+      if (!musicaAtual) return;
+      const vel = parseInt(document.getElementById("scrollSpeed").value, 10);
+      await fetch(`/api/config/${encodeURIComponent(musicaAtual)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scrollSpeed: vel })
+      });
+    }
+
+    function toggleScroll() {
+      autoScroll = !autoScroll;
+      const btn = document.getElementById("btnScroll");
+      btn.textContent = autoScroll ? "Auto-Scroll: ON" : "Auto-Scroll: OFF";
+      btn.classList.toggle("primary", autoScroll);
+      if (autoScroll && isPlaying) iniciarScroll();
+      else pararScroll();
+    }
+
+    function iniciarScroll() {
+      pararScroll();
+      const box = document.getElementById("cifraBox");
+      scrollAcumulado = box.scrollTop;
+      scrollTimer = setInterval(() => {
+        const pxPorSeg = parseInt(document.getElementById("scrollSpeed").value, 10);
+        scrollAcumulado += pxPorSeg / 20;
+        box.scrollTop = Math.floor(scrollAcumulado);
+      }, 50);
+    }
+
+    function pararScroll() {
+      if (scrollTimer) { clearInterval(scrollTimer); scrollTimer = null; }
+    }
+
+    function alternarEdicao() {
+      const editor = document.getElementById("cifraEditor");
+      const view = document.getElementById("cifraView");
+      const btnSalvar = document.getElementById("btnSalvar");
+      const btnEditar = document.getElementById("btnEditar");
+
+      if (editor.style.display === "none" || editor.style.display === "") {
+        editor.value = cifraOriginal;
+        view.style.display = "none";
+        editor.style.display = "block";
+        btnSalvar.style.display = "inline-block";
+        btnEditar.textContent = "✖ Cancelar";
+        editor.focus();
+      } else {
+        sairModoEdicao();
+      }
+    }
+
+    function sairModoEdicao() {
+      document.getElementById("cifraEditor").style.display = "none";
+      document.getElementById("cifraView").style.display = "block";
+      document.getElementById("btnSalvar").style.display = "none";
+      document.getElementById("btnEditar").textContent = "✏ Editar / Colar Cifra";
+    }
+
+    async function salvarCifra() {
+      if (!musicaAtual) return;
+      const texto = document.getElementById("cifraEditor").value;
+      await fetch(`/api/cifra/${encodeURIComponent(musicaAtual)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cifra: texto })
+      });
+      cifraOriginal = texto;
+      sairModoEdicao();
+      renderizarCifra();
+    }
+
+    function abrirBuscaCifraClub() {
+      if (!musicaAtual) return;
+      const limpo = musicaAtual.replace(/^\d+\s*-\s*/, "").trim();
+      const q = encodeURIComponent(limpo);
+      window.open(`https://www.cifraclub.com.br/?q=${q}`, "_blank");
+      if (document.getElementById("cifraEditor").style.display !== "block") {
+        alternarEdicao();
+      }
+    }
+
+    carregarLista();
+  </script>
+</body>
+  </html>
+  
