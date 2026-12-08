@@ -13,13 +13,19 @@ Aplicação desktop + web local em Python para baixar faixas, separar instrument
 
 ## 🚀 Como rodar localmente
 ```bash
-git clone [https://github.com/carlosrock99-netizen/backingtracks-studio.git](https://github.com/carlosrock99-netizen/backingtracks-studio.git)
+git clone https://github.com/carlosrock99-netizen/backingtracks-studio.git
 cd backingtracks-studio
 pip install -r requirements.txt
 python app_mixer.py
+```
 
-🛠️ Stack
-Python 3.12 (Tkinter, FastAPI, Uvicorn, subprocess)
-IA / Áudio: Demucs, yt-dlp, FFmpeg
-Scraping: curl_cffi, BeautifulSoup4
-Frontend: HTML5, CSS3, JavaScript (Vanilla)
+## 🛠️ Stack
+- **Python 3.12** (`Tkinter`, `FastAPI`, `Uvicorn`, `subprocess`)
+- **IA / Áudio:** `Demucs`, `yt-dlp`, `FFmpeg`
+- **Scraping:** `curl_cffi`, `BeautifulSoup4`
+- **Frontend:** `HTML5`, `CSS3`, `JavaScript` (Vanilla)
+
+---
+
+> **Aviso Legal:** Este projeto é uma ferramenta open source desenvolvida exclusivamente para fins educacionais e de estudo musical individual. Nenhum arquivo de áudio ou material protegido por direitos autorais é distribuído neste repositório.
+> 
