@@ -20,6 +20,13 @@ TEMP_MDX_DIR = os.path.join(BASE_DIR, "separated", "mdx_extra")
 os.makedirs(ORIGINAIS_DIR, exist_ok=True)
 os.makedirs(STEMS_DIR, exist_ok=True)
 
+try:
+    import imageio_ffmpeg
+    _ffmpeg_dir = os.path.dirname(imageio_ffmpeg.get_ffmpeg_exe())
+    os.environ["PATH"] = _ffmpeg_dir + os.pathsep + os.environ.get("PATH", "")
+except Exception:
+    pass
+
 
 def sanitizar_nome(nome: str) -> str:
     limpo = re.sub(r'[\\/*?:"<>|]', "", nome).strip()
@@ -58,7 +65,6 @@ class BackingTracksApp:
             font=("Segoe UI", 10), fg="#9aa8c7", bg="#12161f"
         ).pack(anchor="w", pady=(2, 10))
 
-        # Linha URL
         url_row = tk.Frame(frame, bg="#12161f")
         url_row.pack(fill="x", pady=(0, 8))
 
@@ -76,7 +82,6 @@ class BackingTracksApp:
         )
         self.btn_buscar.pack(side="right")
 
-        # Nome no setlist
         tk.Label(
             frame, text="Nome no Setlist (dica: 'Nome da Música - Artista' facilita achar a cifra):",
             font=("Segoe UI", 9), fg="#9aa8c7", bg="#12161f"
@@ -88,7 +93,6 @@ class BackingTracksApp:
         )
         self.entry_nome.pack(fill="x", pady=(0, 12))
 
-        # Botões principais
         btns_row = tk.Frame(frame, bg="#12161f")
         btns_row.pack(fill="x", pady=(0, 12))
 
@@ -108,7 +112,6 @@ class BackingTracksApp:
         )
         self.btn_mixer.pack(side="right")
 
-        # Barra de status e progresso
         status_row = tk.Frame(frame, bg="#12161f")
         status_row.pack(fill="x", pady=(0, 4))
 
@@ -121,7 +124,6 @@ class BackingTracksApp:
         self.progress = ttk.Progressbar(frame, mode="indeterminate")
         self.progress.pack(fill="x", pady=(0, 10))
 
-        # Log
         self.txt_log = scrolledtext.ScrolledText(
             frame, height=13, font=("Consolas", 9),
             bg="#0c0f15", fg="#d1d8e0", relief="flat", bd=6
