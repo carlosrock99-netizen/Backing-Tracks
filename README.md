@@ -5,7 +5,7 @@ Plataforma desktop + web local em Python para baixar faixas, separar instrumento
 ## ✨ Funcionalidades
 - **Instalação Zero-Config (1 Clique):** Ao dar duplo clique em `abrir_app.bat`, a aplicação cria automaticamente o ambiente isolado (`.venv`), baixa todas as dependências (incluindo FFmpeg) e inicia o sistema.
 - **Separação de Stems com IA:** Divide qualquer faixa em 4 canais independentes (**Bateria**, **Baixo**, **Guitarra/Base** e **Voz**) rodando 100% localmente, otimizado para máquinas com 8 GB de RAM.
-- **Gestão de Repertórios & Setlists:** Organize uma biblioteca ampla de músicas em múltiplos repertórios personalizados (ex.: *Show Acústico*, *Rock Nacional*, *Ensaio*) sem duplicar arquivos de áudio no disco, com busca instantânea.
+- **Gestão de Repertórios & Setlists:** Organize uma biblioteca ampla de músicas em múltiplos repertórios personalizados (ex.: *Show Acústico*, *Rock Nacional*, *Ensaio*) por meio de um modal de seleção múltipla com busca instantânea, sem duplicar arquivos de áudio no disco.
 - **Extração Automática de Cifras:** Busca e salva a cifra da música automaticamente junto aos stems.
 - **Mixer Web Multipista (`FastAPI` + `HTML/JS`):**
   - Controle individual de volume, **Mute** e **Solo** por instrumento.
