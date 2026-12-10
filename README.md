@@ -1,23 +1,22 @@
 # 🎸 BackingTracks Studio
 
-Aplicação desktop + web local em Python para baixar faixas, separar instrumentos com Inteligência Artificial (**Demucs MDX**) e ensaiar com um mixer multipista e cifra sincronizada.
+Plataforma desktop + web local em Python para baixar faixas, separar instrumentos com Inteligência Artificial (**Demucs MDX**) e organizar ensaios com mixer multipista, gestão de repertórios e cifra sincronizada.
 
 ## ✨ Funcionalidades
+- **Instalação Zero-Config (1 Clique):** Ao dar duplo clique em `abrir_app.bat`, a aplicação cria automaticamente o ambiente isolado (`.venv`), baixa todas as dependências (incluindo FFmpeg) e inicia o sistema.
 - **Separação de Stems com IA:** Divide qualquer faixa em 4 canais independentes (**Bateria**, **Baixo**, **Guitarra/Base** e **Voz**) rodando 100% localmente, otimizado para máquinas com 8 GB de RAM.
+- **Gestão de Repertórios & Setlists:** Organize uma biblioteca ampla de músicas em múltiplos repertórios personalizados (ex.: *Show Acústico*, *Rock Nacional*, *Ensaio*) sem duplicar arquivos de áudio no disco, com busca instantânea.
 - **Extração Automática de Cifras:** Busca e salva a cifra da música automaticamente junto aos stems.
 - **Mixer Web Multipista (`FastAPI` + `HTML/JS`):**
   - Controle individual de volume, **Mute** e **Solo** por instrumento.
   - Transposição de acordes em tempo real (`+1` / `-1` semitom).
-  - Auto-scroll com velocidade ajustável e persistência por música (`config.json`).
-- **Interface Desktop (`Tkinter`):** Monitoramento de progresso em tempo real (`yt-dlp` e `Demucs`) e launcher silencioso com um clique (`abrir_app.bat`).
+  - Auto-scroll com velocidade calibrável e salva individualmente por música (`config.json`).
 
-## 🚀 Como rodar localmente
-```bash
-git clone https://github.com/carlosrock99-netizen/backingtracks-studio.git
-cd backingtracks-studio
-pip install -r requirements.txt
-python app_mixer.py
-```
+## 🚀 Como usar (Windows)
+
+1. Baixe o projeto clicando em **Code > Download ZIP** (ou clone o repositório) e extraia a pasta.
+2. Dê duplo clique em **`abrir_app.bat`**.
+3. Na primeira execução, o launcher configura tudo automaticamente e abre o **BackingTracks Studio** pronto para uso. *(Requisito único: Python 3.10+ instalado no Windows).*
 
 ## 🛠️ Stack
 - **Python 3.12** (`Tkinter`, `FastAPI`, `Uvicorn`, `subprocess`)
@@ -28,4 +27,3 @@ python app_mixer.py
 ---
 
 > **Aviso Legal:** Este projeto é uma ferramenta open source desenvolvida exclusivamente para fins educacionais e de estudo musical individual. Nenhum arquivo de áudio ou material protegido por direitos autorais é distribuído neste repositório.
-> 
