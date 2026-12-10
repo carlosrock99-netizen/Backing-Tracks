@@ -1,5 +1,6 @@
 originais/
 separated/
+repertorios.json
 __pycache__/
 *.pyc
 *.mp3
