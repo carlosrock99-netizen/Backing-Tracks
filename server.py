@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 app = FastAPI()
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STEMS_DIR = os.path.join(BASE_DIR, "separated", "htdemucs")
+REPERTORIOS_FILE = os.path.join(BASE_DIR, "repertorios.json")
 os.makedirs(STEMS_DIR, exist_ok=True)
 
 app.mount("/stems", StaticFiles(directory=STEMS_DIR), name="stems")
@@ -66,4 +67,19 @@ def salvar_config(musica: str, payload: dict = Body(...)):
     caminho = os.path.join(pasta, "config.json")
     with open(caminho, "w", encoding="utf-8") as f:
         json.dump(payload, f)
+    return {"ok": True}
+
+
+@app.get("/api/repertorios")
+def listar_repertorios():
+    if os.path.exists(REPERTORIOS_FILE):
+        with open(REPERTORIOS_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+
+@app.post("/api/repertorios")
+def salvar_repertorios(payload: dict = Body(...)):
+    with open(REPERTORIOS_FILE, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
     return {"ok": True}
